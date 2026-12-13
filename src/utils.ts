@@ -1,6 +1,7 @@
 import type { Station } from 'radiobrowser-api-client';
 
 export function getFlagEmoji(countryCode: string): string {
+  if (!countryCode || countryCode.length !== 2) return '🌐';
   const codePoints = countryCode
     .toUpperCase()
     .split('')
@@ -9,12 +10,13 @@ export function getFlagEmoji(countryCode: string): string {
 }
 
 export function formatLanguage(value: string): string {
-  if (!value.includes('-')) return value;
-  return value.split('-')[0];
+  const normalized = (value || 'en').toLowerCase().split('-')[0];
+  const supported = ['en', 'tr', 'fi', 'pl'];
+  return supported.includes(normalized) ? normalized : 'en';
 }
 
 export function sortStations(uuids: string[], stations: Station[]) {
-  return stations.sort(
+  return [...stations].sort(
     (a: Station, b: Station) =>
       uuids.indexOf(a.stationUUID) - uuids.indexOf(b.stationUUID)
   );

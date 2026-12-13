@@ -26,12 +26,9 @@ export const usePlayerStore = defineStore('playerStore', () => {
 
   const history = useStorage<string[]>('history', []);
   function addStationToHistory() {
-    const newHistory = history.value;
-    newHistory.unshift(station.value!.stationUUID);
-    history.value = [...new Set(newHistory)];
-    if (history.value.length > 50) {
-      history.value.pop();
-    }
+    if (!station.value?.stationUUID) return;
+    const newHistory = [station.value.stationUUID, ...history.value];
+    history.value = [...new Set(newHistory)].slice(0, 50);
   }
   function clearHistory() {
     history.value = [];
@@ -41,29 +38,42 @@ export const usePlayerStore = defineStore('playerStore', () => {
     serializer: StorageSerializers.object,
   });
   const audio = new AudioService();
+
   function registerClick() {
+    if (!station.value?.stationUUID) return;
     const { apiClient } = useAppStore();
-    apiClient.click(station.value!.stationUUID);
+    apiClient.click(station.value.stationUUID).catch(() => {});
   }
+
+  function startStream(targetStation: Station) {
+    const streamUrl = targetStation.urlResolved || targetStation.url;
+    audio.setSource(streamUrl);
+    audio.play();
+    if (targetStation.name) {
+      document.title = `WebRadio - ${targetStation.name}`;
+    }
+    trackTitle.value = null;
+    try {
+      metadataClient.trackStream(streamUrl);
+    } catch {
+      // Metadata sunucusu erişilemezse radyo ses akışını etkileme
+    }
+  }
+
   function play(newStation: Station) {
     if (station.value?.stationUUID !== newStation.stationUUID) {
       station.value = newStation;
       addStationToHistory();
       registerClick();
-      audio.setSource(`${station.value.urlResolved}#${Date.now().toString()}`);
-      audio.play();
-      if (station.value.name) {
-        document.title = `WebRadio2 - ${station.value.name}`;
-      }
-      trackTitle.value = null;
-      metadataClient.trackStream(newStation.urlResolved);
+      startStream(newStation);
       return;
     }
+
     if (audio.paused.value) {
-      audio.setSource(`${station.value.urlResolved}#${Date.now().toString()}`);
-      audio.play();
+      startStream(newStation);
       return;
     }
+
     audio.pause();
   }
 

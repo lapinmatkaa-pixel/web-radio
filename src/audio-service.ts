@@ -12,16 +12,23 @@ export default class AudioService {
 
   constructor() {
     this.audio = new Audio();
-    this.audio.preload = 'metadata';
+    this.audio.preload = 'none';
+    this.audio.crossOrigin = 'anonymous';
 
     this.volume = ref(this.audio.volume);
     this.audio.onvolumechange = () => {
       this.volume.value = this.audio.volume;
     };
 
-    this.waiting = ref(this.audio.readyState >= 2);
+    this.waiting = ref(false);
+    this.audio.onloadstart = () => {
+      this.waiting.value = true;
+    };
     this.audio.onwaiting = () => {
       this.waiting.value = true;
+    };
+    this.audio.oncanplay = () => {
+      this.waiting.value = false;
     };
     this.audio.oncanplaythrough = () => {
       this.waiting.value = false;
@@ -30,15 +37,26 @@ export default class AudioService {
     this.paused = ref(this.audio.paused);
     this.audio.onpause = () => {
       this.paused.value = true;
+      this.waiting.value = false;
     };
     this.audio.onplaying = () => {
       this.paused.value = false;
       this.waiting.value = false;
+      this.error.value = null;
     };
 
     this.error = ref(this.audio.error);
     this.audio.onerror = () => {
+      // CORS desteklemeyen yayın akışları için crossOrigin olmadan yeniden dene
+      if (this.audio.crossOrigin) {
+        const currentSrc = this.audio.src;
+        this.audio.crossOrigin = null;
+        this.audio.src = currentSrc;
+        this.play();
+        return;
+      }
       this.error.value = this.audio.error;
+      this.waiting.value = false;
     };
     this.audio.onplay = () => {
       this.error.value = null;
@@ -46,7 +64,9 @@ export default class AudioService {
 
     this.duration = ref(0);
     this.audio.onprogress = () => {
-      this.duration.value = this.audio.buffered.end(0);
+      if (this.audio.buffered.length > 0) {
+        this.duration.value = this.audio.buffered.end(this.audio.buffered.length - 1);
+      }
     };
 
     this.currentTime = ref(this.audio.currentTime);
@@ -56,15 +76,27 @@ export default class AudioService {
   }
 
   public setSource(newValue: string) {
+    this.audio.pause();
+    this.audio.crossOrigin = 'anonymous';
     this.audio.src = newValue;
+    this.audio.load();
   }
 
-  public play() {
-    this.audio.play();
+  public async play() {
+    try {
+      await this.audio.play();
+    } catch (err) {
+      this.waiting.value = false;
+      this.paused.value = true;
+      console.warn('[AudioService] Oynatma başlatılamadı:', err);
+    }
   }
 
   public pause() {
     this.audio.pause();
+    // Canlı radyo akışında arka planda gereksiz veri tüketimini önle
+    this.audio.removeAttribute('src');
+    this.audio.load();
   }
 
   public load() {
@@ -72,10 +104,12 @@ export default class AudioService {
   }
 
   public setVolume(newValue: number) {
-    this.audio.volume = newValue;
+    this.audio.volume = Math.min(1, Math.max(0, newValue));
   }
 
   public changeCurrentTime(change: number) {
-    this.audio.currentTime += change;
+    if (Number.isFinite(this.audio.duration)) {
+      this.audio.currentTime += change;
+    }
   }
 }

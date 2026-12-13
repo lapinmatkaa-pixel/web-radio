@@ -10,7 +10,9 @@ import 'leaflet/dist/leaflet.css';
 import 'v-dropdown-menu/css';
 
 import enTranslations from '@/translations/en.json';
+import fiTranslations from '@/translations/fi.json';
 import plTranslations from '@/translations/pl.json';
+import trTranslations from '@/translations/tr.json';
 import { useAppStore } from '@/stores';
 
 const app = createApp(App);
@@ -23,6 +25,8 @@ export const i18n = createI18n({
   fallbackLocale: 'en',
   messages: {
     en: enTranslations,
+    tr: trTranslations,
+    fi: fiTranslations,
     pl: plTranslations,
   },
 });

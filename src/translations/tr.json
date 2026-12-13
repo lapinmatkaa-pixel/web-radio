@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "explore": "Keşfet",
+    "search": "Ara",
+    "map": "Harita",
+    "history": "Geçmiş",
+    "voted": "Oylananlar",
+    "settings": "Ayarlar"
+  },
+  "exploreViewSections": {
+    "mostPopular": "En popüler",
+    "lastListened": "Son dinlenenler",
+    "gainingPopularity": "Popülerliği artanlar",
+    "mostLiked": "En çok beğenilenler",
+    "lastChanged": "Son güncellenenler",
+    "nowPlaying": "Şu an çalanlar",
+    "random": "Rastgele"
+  },
+  "station": {
+    "name": "Ad",
+    "withoutName": "İsimsiz",
+    "generalInformation": "Genel bilgiler",
+    "id": "Kimlik (ID)",
+    "verified": "Doğrulanmış",
+    "website": "Web sitesi",
+    "tags": "Etiketler",
+    "location": "Konum",
+    "language": "Dil",
+    "votes": "Oylar",
+    "clicks24h": "Tıklamalar (son 24 saat)",
+    "audioSource": "Ses kaynağı",
+    "codec": "Kodek",
+    "bitrate": "Bit hızı",
+    "country": "Ülke"
+  },
+  "actions": {
+    "play": "Oynat",
+    "stop": "Durdur",
+    "vote": "Oy ver",
+    "voted": "Oylandı"
+  },
+  "commingSoon": "Yakında",
+  "yes": "Evet",
+  "no": "Hayır",
+  "noInternetConnection": "İnternet bağlantısı yok",
+  "error": "Bir hata oluştu",
+  "moreResults": "Daha fazla sonuç",
+  "noHistory": "Dinleme geçmişi boş",
+  "noVoted": "Oylanmış istasyon yok",
+  "noResults": "Sonuç bulunamadı",
+  "noStationsRegion": "Bu bölgede istasyon bulunamadı",
+  "stationNotFound": "İstasyon bulunamadı",
+  "moreInfo": "Daha fazla bilgi",
+  "settings": {
+    "applicationLanguage": "Uygulama dili",
+    "clearHistory": "Geçmişi temizle",
+    "countryExploreView": "Keşfet görünümünde gösterilecek istasyonların ülkesi",
+    "about": "Hakkında",
+    "apis": "Kullanılan API'ler"
+  },
+  "search": {
+    "sortByName": "Ada göre sırala",
+    "sortByPopularity": "Popülerliğe göre sırala",
+    "sortByVotes": "Oylara göre sırala"
+  },
+  "all": "Tümü"
+}

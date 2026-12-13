@@ -1,14 +1,21 @@
 import { fileURLToPath, URL } from 'node:url';
-
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
-// https://vitejs.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [vue()],
   server: {
-    hmr: {
-      host: '192.168.200.1',
+    host: true,
+    port: 5173,
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          leaflet: ['leaflet', '@vue-leaflet/vue-leaflet'],
+        },
+      },
     },
   },
   resolve: {

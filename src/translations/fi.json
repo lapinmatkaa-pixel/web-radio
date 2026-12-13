@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "explore": "Selaa",
+    "search": "Haku",
+    "map": "Kartta",
+    "history": "Historia",
+    "voted": "Äänestetyt",
+    "settings": "Asetukset"
+  },
+  "exploreViewSections": {
+    "mostPopular": "Suosituimmat",
+    "lastListened": "Viimeksi kuunnellut",
+    "gainingPopularity": "Suosiotaan kasvattavat",
+    "mostLiked": "Tykätyimmät",
+    "lastChanged": "Viimeksi päivitetyt",
+    "nowPlaying": "Nyt soi",
+    "random": "Satunnainen"
+  },
+  "station": {
+    "name": "Nimi",
+    "withoutName": "Nimetön",
+    "generalInformation": "Yleistiedot",
+    "id": "Tunnus (ID)",
+    "verified": "Vahvistettu",
+    "website": "Verkkosivusto",
+    "tags": "Tunnisteet",
+    "location": "Sijainti",
+    "language": "Kieli",
+    "votes": "Äänet",
+    "clicks24h": "Klikkaukset (viimeiset 24 h)",
+    "audioSource": "Äänilähde",
+    "codec": "Koodekki",
+    "bitrate": "Bittinopeus",
+    "country": "Maa"
+  },
+  "actions": {
+    "play": "Toista",
+    "stop": "Pysäytä",
+    "vote": "Äänestä",
+    "voted": "Äänestetty"
+  },
+  "commingSoon": "Tulossa pian",
+  "yes": "Kyllä",
+  "no": "Ei",
+  "noInternetConnection": "Ei internetyhteyttä",
+  "error": "Tapahtui virhe",
+  "moreResults": "Lisää tuloksia",
+  "noHistory": "Ei kuunteluhistoriaa",
+  "noVoted": "Ei äänestettyjä asemia",
+  "noResults": "Ei hakutuloksia",
+  "noStationsRegion": "Tällä alueella ei ole asemia",
+  "stationNotFound": "Asemaa ei löytynyt",
+  "moreInfo": "Lisätietoja",
+  "settings": {
+    "applicationLanguage": "Sovelluksen kieli",
+    "clearHistory": "Tyhjennä historia",
+    "countryExploreView": "Selaa-näkymässä näytettävien asemien maa",
+    "about": "Tietoja",
+    "apis": "Käytetyt rajapinnat (API)"
+  },
+  "search": {
+    "sortByName": "Järjestä nimen mukaan",
+    "sortByPopularity": "Järjestä suosion mukaan",
+    "sortByVotes": "Järjestä äänien mukaan"
+  },
+  "all": "Kaikki"
+}

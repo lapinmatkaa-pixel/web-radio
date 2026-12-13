@@ -20,16 +20,28 @@ export const useAppStore = defineStore('app', () => {
 
   const fullscreen = ref(false);
   function toggleFullscreen() {
-    const fulscreenElement = document.querySelector('.player-bar-fullscreen')!;
-    if (!fulscreenElement.onfullscreenchange) {
-      fulscreenElement.onfullscreenchange = () => {
-        fullscreen.value = !fullscreen.value;
+    const fullscreenElement = document.querySelector('.player-bar-fullscreen') as HTMLElement | null;
+    if (!fullscreenElement) {
+      fullscreen.value = !fullscreen.value;
+      return;
+    }
+    if (!fullscreenElement.onfullscreenchange) {
+      fullscreenElement.onfullscreenchange = () => {
+        fullscreen.value = Boolean(document.fullscreenElement);
       };
     }
-    if (!document.fullscreenElement?.className) {
-      fulscreenElement.requestFullscreen();
-    } else {
-      document.exitFullscreen();
+    if (!document.fullscreenElement) {
+      if (fullscreenElement.requestFullscreen) {
+        fullscreenElement.requestFullscreen().catch(() => {
+          fullscreen.value = !fullscreen.value;
+        });
+      } else {
+        fullscreen.value = !fullscreen.value;
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {
+        fullscreen.value = false;
+      });
     }
   }
 
