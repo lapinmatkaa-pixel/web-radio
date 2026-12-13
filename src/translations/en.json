@@ -59,7 +59,10 @@
     "apis": "APIs used",
     "exportBackup": "Export backup (JSON)",
     "importBackup": "Import backup (JSON)",
-    "backupImported": "Backup restored"
+    "backupImported": "Backup restored",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light"
   },
   "search": {
     "sortByName": "Sort by name",

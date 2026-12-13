@@ -12,6 +12,15 @@ export const useAppStore = defineStore('app', () => {
     exploreViewCountry.value = country;
   }
   const exploreViewLanguage = useStorage<string>('exploreViewLanguage', 'all');
+  const theme = useStorage<'dark' | 'light'>('webradio-theme', 'dark');
+  function applyTheme(val: 'dark' | 'light') {
+    theme.value = val;
+    if (val === 'light') {
+      document.documentElement.dataset.theme = 'light';
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+  }
 
   const language = useStorage<string>(
     'language',
@@ -59,6 +68,8 @@ export const useAppStore = defineStore('app', () => {
     exploreViewCountry,
     setExploreViewCountry,
     exploreViewLanguage,
+    theme,
+    applyTheme,
     language,
     apiClient,
     fullscreen,

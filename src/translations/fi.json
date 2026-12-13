@@ -59,7 +59,10 @@
     "apis": "Käytetyt rajapinnat (API)",
     "exportBackup": "Vie varmuuskopio (JSON)",
     "importBackup": "Tuo varmuuskopio (JSON)",
-    "backupImported": "Varmuuskopio palautettu"
+    "backupImported": "Varmuuskopio palautettu",
+    "theme": "Teema",
+    "themeDark": "Tumma",
+    "themeLight": "Vaalea"
   },
   "search": {
     "sortByName": "Järjestä nimen mukaan",

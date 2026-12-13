@@ -59,7 +59,10 @@
     "apis": "Kullanılan API'ler",
     "exportBackup": "Yedeği dışa aktar (JSON)",
     "importBackup": "Yedeği içe aktar (JSON)",
-    "backupImported": "Yedek geri yüklendi"
+    "backupImported": "Yedek geri yüklendi",
+    "theme": "Tema",
+    "themeDark": "Koyu",
+    "themeLight": "Açık"
   },
   "search": {
     "sortByName": "Ada göre sırala",

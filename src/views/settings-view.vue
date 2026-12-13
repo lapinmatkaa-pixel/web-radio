@@ -4,13 +4,21 @@ import { useAppStore, usePlayerStore } from '@/stores';
 import Languages from '@/translations/languages.json';
 import { getFlagEmoji } from '@/utils';
 import { storeToRefs } from 'pinia';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import UsedAPIs from '@/assets/used-apis.json';
 
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
-const { locale } = useI18n();
+const { locale, t } = useI18n();
+const themeOptions = computed(() => [
+  { text: t('settings.themeDark'), value: 'dark' },
+  { text: t('settings.themeLight'), value: 'light' },
+]);
+const selectedTheme = computed({
+  get: () => appStore.theme,
+  set: (val: 'dark' | 'light') => appStore.applyTheme(val),
+});
 const loadingCountriesError = ref(false);
 const loadingCountries = ref(true);
 const backupStatus = ref('');
@@ -117,6 +125,12 @@ onMounted(async () => await loadCountries());
         :showOptionAll="false"
         :label="$t('settings.applicationLanguage')"
         :options="Languages"
+      />
+      <base-dropdown
+        v-model="selectedTheme"
+        :showOptionAll="false"
+        :label="$t('settings.theme')"
+        :options="themeOptions"
       />
       <button class="block-button" @click="playerStore.clearHistory()">
         {{ $t('settings.clearHistory') }}
