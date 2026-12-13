@@ -4,15 +4,25 @@ import { useAppStore, usePlayerStore } from '@/stores';
 import Languages from '@/translations/languages.json';
 import { getFlagEmoji } from '@/utils';
 import { storeToRefs } from 'pinia';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import UsedAPIs from '@/assets/used-apis.json';
 
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
+const { locale } = useI18n();
 const loadingCountriesError = ref(false);
 const loadingCountries = ref(true);
+const backupStatus = ref('');
+const fileInput = ref<HTMLInputElement | null>(null);
 const countries = ref<{ text: string; value: string }[] | null>(null);
-const { exploreViewCountry } = storeToRefs(appStore);
+const { exploreViewCountry, language } = storeToRefs(appStore);
+
+watch(language, (newLang) => {
+  if (newLang) {
+    locale.value = newLang;
+  }
+});
 
 async function loadCountries() {
   loadingCountries.value = true;
@@ -30,6 +40,63 @@ async function loadCountries() {
     loadingCountriesError.value = true;
   }
   loadingCountries.value = false;
+}
+
+function exportBackup() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    language: appStore.language,
+    exploreViewCountry: appStore.exploreViewCountry,
+    votedStations: playerStore.votedStations,
+    history: playerStore.history,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `webradio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function triggerImport() {
+  fileInput.value?.click();
+}
+
+function handleImport(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (Array.isArray(parsed.votedStations)) {
+        playerStore.votedStations = [...new Set<string>(parsed.votedStations.map((id: unknown) => String(id)))];
+      }
+      if (Array.isArray(parsed.history)) {
+        playerStore.history = [...new Set<string>(parsed.history.map((id: unknown) => String(id)))].slice(0, 50);
+      }
+      if (typeof parsed.exploreViewCountry === 'string') {
+        appStore.setExploreViewCountry(parsed.exploreViewCountry);
+      }
+      if (typeof parsed.language === 'string') {
+        appStore.language = parsed.language;
+      }
+      backupStatus.value = 'ok';
+      setTimeout(() => {
+        backupStatus.value = '';
+      }, 3000);
+    } catch {
+      backupStatus.value = 'err';
+    }
+    target.value = '';
+  };
+  reader.readAsText(file);
 }
 
 onMounted(async () => await loadCountries());
@@ -54,6 +121,25 @@ onMounted(async () => await loadCountries());
       <button class="block-button" @click="playerStore.clearHistory()">
         {{ $t('settings.clearHistory') }}
       </button>
+      <button class="block-button" @click="exportBackup">
+        {{ $t('settings.exportBackup') }}
+      </button>
+      <button class="block-button" @click="triggerImport">
+        {{ $t('settings.importBackup') }}
+      </button>
+      <input
+        ref="fileInput"
+        type="file"
+        accept="application/json"
+        style="display: none"
+        @change="handleImport"
+      />
+      <p v-if="backupStatus === 'ok'" class="backup-notice">
+        {{ $t('settings.backupImported') }}
+      </p>
+      <p v-else-if="backupStatus === 'err'" class="backup-notice backup-notice--err">
+        {{ $t('error') }}
+      </p>
       <div class="about">
         <div class="about__title">{{ $t('settings.about') }}</div>
         <div class="about__text">
@@ -92,6 +178,14 @@ onMounted(async () => await loadCountries());
     display: flex;
     flex-direction: column;
     gap: 15px;
+    .backup-notice {
+      margin: 0;
+      font-size: 14px;
+      color: #4ade80;
+      &--err {
+        color: #f87171;
+      }
+    }
     .about {
       padding: 15px;
       background: #ffffff04;

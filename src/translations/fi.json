@@ -56,7 +56,10 @@
     "clearHistory": "Tyhjennä historia",
     "countryExploreView": "Selaa-näkymässä näytettävien asemien maa",
     "about": "Tietoja",
-    "apis": "Käytetyt rajapinnat (API)"
+    "apis": "Käytetyt rajapinnat (API)",
+    "exportBackup": "Vie varmuuskopio (JSON)",
+    "importBackup": "Tuo varmuuskopio (JSON)",
+    "backupImported": "Varmuuskopio palautettu"
   },
   "search": {
     "sortByName": "Järjestä nimen mukaan",

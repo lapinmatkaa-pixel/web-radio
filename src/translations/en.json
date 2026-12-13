@@ -56,7 +56,10 @@
     "clearHistory": "Clear history",
     "countryExploreView": "Country of stations displayed in explore view",
     "about": "About",
-    "apis": "APIs used"
+    "apis": "APIs used",
+    "exportBackup": "Export backup (JSON)",
+    "importBackup": "Import backup (JSON)",
+    "backupImported": "Backup restored"
   },
   "search": {
     "sortByName": "Sort by name",

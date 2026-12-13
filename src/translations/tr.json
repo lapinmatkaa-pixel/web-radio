@@ -56,7 +56,10 @@
     "clearHistory": "Geçmişi temizle",
     "countryExploreView": "Keşfet görünümünde gösterilecek istasyonların ülkesi",
     "about": "Hakkında",
-    "apis": "Kullanılan API'ler"
+    "apis": "Kullanılan API'ler",
+    "exportBackup": "Yedeği dışa aktar (JSON)",
+    "importBackup": "Yedeği içe aktar (JSON)",
+    "backupImported": "Yedek geri yüklendi"
   },
   "search": {
     "sortByName": "Ada göre sırala",

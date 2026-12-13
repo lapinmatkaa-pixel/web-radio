@@ -56,7 +56,10 @@
     "clearHistory": "Wyczyść historię",
     "countryExploreView": "Kraj stacji wyświetlanych w widoku odkrywaj",
     "about": "O aplikacji",
-    "apis": "Używane interfejsy API"
+    "apis": "Używane interfejsy API",
+    "exportBackup": "Eksportuj kopię (JSON)",
+    "importBackup": "Importuj kopię (JSON)",
+    "backupImported": "Przywrócono kopię"
   },
   "search": {
     "sortByName": "Sortuj wg. nazwy",
