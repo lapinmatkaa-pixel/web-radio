@@ -11,7 +11,6 @@ import 'v-dropdown-menu/css';
 
 import enTranslations from '@/translations/en.json';
 import fiTranslations from '@/translations/fi.json';
-import plTranslations from '@/translations/pl.json';
 import trTranslations from '@/translations/tr.json';
 import { useAppStore } from '@/stores';
 
@@ -19,15 +18,18 @@ const app = createApp(App);
 
 app.use(createPinia());
 const appStore = useAppStore();
+if (!['tr', 'fi', 'en'].includes(appStore.language)) {
+  appStore.language = 'tr';
+}
+
 export const i18n = createI18n({
   legacy: false,
   locale: appStore.language,
   fallbackLocale: 'en',
   messages: {
-    en: enTranslations,
     tr: trTranslations,
     fi: fiTranslations,
-    pl: plTranslations,
+    en: enTranslations,
   },
 });
 app.use(i18n);

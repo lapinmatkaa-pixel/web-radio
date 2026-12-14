@@ -11,7 +11,7 @@ export function getFlagEmoji(countryCode: string): string {
 
 export function formatLanguage(value: string): string {
   const normalized = (value || 'en').toLowerCase().split('-')[0];
-  const supported = ['en', 'tr', 'fi', 'pl'];
+  const supported = ['tr', 'fi', 'en'];
   return supported.includes(normalized) ? normalized : 'en';
 }
 
