@@ -4,14 +4,17 @@ import { defineStore } from 'pinia';
 import { Country, Language, RadioBrowserClient } from 'radiobrowser-api-client';
 import { ref } from 'vue';
 
+const ALLOWED_LANGUAGES = ['tr', 'fi', 'en'];
+
 export const useAppStore = defineStore('app', () => {
-  const apiClient = new RadioBrowserClient('web-radio.github.io', '0.1.0');
+  const apiClient = new RadioBrowserClient('web-radio.github.io', '0.2.0');
 
   const exploreViewCountry = useStorage<string>('exploreViewCountry', 'auto');
   function setExploreViewCountry(country: string) {
     exploreViewCountry.value = country;
   }
   const exploreViewLanguage = useStorage<string>('exploreViewLanguage', 'all');
+
   const theme = useStorage<'dark' | 'light'>('webradio-theme', 'dark');
   function applyTheme(val: 'dark' | 'light') {
     theme.value = val;
@@ -26,6 +29,9 @@ export const useAppStore = defineStore('app', () => {
     'language',
     formatLanguage(navigator.language)
   );
+  if (!ALLOWED_LANGUAGES.includes(language.value)) {
+    language.value = 'tr';
+  }
 
   const fullscreen = ref(false);
   function toggleFullscreen() {

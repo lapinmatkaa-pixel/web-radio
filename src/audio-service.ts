@@ -1,3 +1,4 @@
+import Hls from 'hls.js';
 import { ref } from 'vue';
 import type { Ref } from 'vue';
 
@@ -9,6 +10,7 @@ export default class AudioService {
   public waiting: Ref<boolean>;
   public duration: Ref<number>;
   public currentTime: Ref<number>;
+  private hls: Hls | null = null;
 
   constructor() {
     this.audio = new Audio();
@@ -47,7 +49,6 @@ export default class AudioService {
 
     this.error = ref(this.audio.error);
     this.audio.onerror = () => {
-      // CORS desteklemeyen yayın akışları için crossOrigin olmadan yeniden dene
       if (this.audio.crossOrigin) {
         const currentSrc = this.audio.src;
         this.audio.crossOrigin = null;
@@ -75,8 +76,41 @@ export default class AudioService {
     };
   }
 
+  private destroyHls() {
+    if (this.hls) {
+      this.hls.destroy();
+      this.hls = null;
+    }
+  }
+
   public setSource(newValue: string) {
     this.audio.pause();
+    this.destroyHls();
+
+    const isHls = /\.m3u8(\?.*)?$/i.test(newValue);
+    if (isHls && Hls.isSupported()) {
+      this.hls = new Hls({
+        enableWorker: true,
+        lowLatencyMode: true,
+        backBufferLength: 30,
+      });
+      this.hls.loadSource(newValue);
+      this.hls.attachMedia(this.audio);
+      this.hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) {
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            this.hls?.startLoad();
+          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            this.hls?.recoverMediaError();
+          } else {
+            this.destroyHls();
+            this.waiting.value = false;
+          }
+        }
+      });
+      return;
+    }
+
     this.audio.crossOrigin = 'anonymous';
     this.audio.src = newValue;
     this.audio.load();
@@ -94,7 +128,7 @@ export default class AudioService {
 
   public pause() {
     this.audio.pause();
-    // Canlı radyo akışında arka planda gereksiz veri tüketimini önle
+    this.destroyHls();
     this.audio.removeAttribute('src');
     this.audio.load();
   }

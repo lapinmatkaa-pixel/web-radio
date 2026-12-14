@@ -11,14 +11,6 @@ import UsedAPIs from '@/assets/used-apis.json';
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
 const { locale, t } = useI18n();
-const themeOptions = computed(() => [
-  { text: t('settings.themeDark'), value: 'dark' },
-  { text: t('settings.themeLight'), value: 'light' },
-]);
-const selectedTheme = computed({
-  get: () => appStore.theme,
-  set: (val: 'dark' | 'light') => appStore.applyTheme(val),
-});
 const loadingCountriesError = ref(false);
 const loadingCountries = ref(true);
 const backupStatus = ref('');
@@ -26,17 +18,37 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const countries = ref<{ text: string; value: string }[] | null>(null);
 const { exploreViewCountry, language } = storeToRefs(appStore);
 
-watch(language, (newLang) => {
-  if (newLang) {
-    locale.value = newLang;
-  }
+const themeOptions = computed(() => [
+  { text: t('settings.themeDark'), value: 'dark' },
+  { text: t('settings.themeLight'), value: 'light' },
+]);
+
+const selectedTheme = computed({
+  get: () => appStore.theme,
+  set: (val: 'dark' | 'light') => appStore.applyTheme(val),
 });
+
+watch(
+  language,
+  (newLang) => {
+    if (newLang && ['tr', 'fi', 'en'].includes(newLang)) {
+      locale.value = newLang;
+    }
+  },
+  { immediate: true }
+);
 
 async function loadCountries() {
   loadingCountries.value = true;
   loadingCountriesError.value = false;
   try {
-    countries.value = (await appStore.apiClient.getCountries({})).map(
+    const cached = sessionStorage.getItem('webradio-countries-cache');
+    if (cached) {
+      countries.value = JSON.parse(cached);
+      loadingCountries.value = false;
+      return;
+    }
+    const formatted = (await appStore.apiClient.getCountries({})).map(
       (country) => ({
         text: `${getFlagEmoji(
           country.code.toUpperCase()
@@ -44,6 +56,8 @@ async function loadCountries() {
         value: country.code,
       })
     );
+    countries.value = formatted;
+    sessionStorage.setItem('webradio-countries-cache', JSON.stringify(formatted));
   } catch {
     loadingCountriesError.value = true;
   }
@@ -55,6 +69,7 @@ function exportBackup() {
     version: 1,
     exportedAt: new Date().toISOString(),
     language: appStore.language,
+    theme: appStore.theme,
     exploreViewCountry: appStore.exploreViewCountry,
     votedStations: playerStore.votedStations,
     history: playerStore.history,
@@ -92,8 +107,11 @@ function handleImport(event: Event) {
       if (typeof parsed.exploreViewCountry === 'string') {
         appStore.setExploreViewCountry(parsed.exploreViewCountry);
       }
-      if (typeof parsed.language === 'string') {
+      if (typeof parsed.language === 'string' && ['tr', 'fi', 'en'].includes(parsed.language)) {
         appStore.language = parsed.language;
+      }
+      if (parsed.theme === 'dark' || parsed.theme === 'light') {
+        appStore.applyTheme(parsed.theme);
       }
       backupStatus.value = 'ok';
       setTimeout(() => {
@@ -165,7 +183,7 @@ onMounted(async () => await loadCountries());
               </a>
             </li>
           </ul>
-          <a href="https://github.com/web-radio/web-radio.github.io">GitHub</a>
+          <a href="https://github.com/lapinmatkaa-pixel/web-radio" target="_blank">GitHub</a>
           <div style="text-align: center">
             2023 - {{ new Date().getFullYear() }}
           </div>

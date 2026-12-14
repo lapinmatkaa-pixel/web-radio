@@ -17,6 +17,7 @@
     "@vueuse/core": "^10.3.0",
     "axios": "^1.4.0",
     "axios-retry": "^4.0.0",
+    "hls.js": "^1.7.5",
     "leaflet": "^1.9.4",
     "patch-package": "^8.0.0",
     "pinia": "^2.0.28",
